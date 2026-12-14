@@ -10,25 +10,11 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
     body { font-family: 'Inter', sans-serif; }
-    .tab-active {
-      border-bottom-width: 2px;
-      border-color: #4f46e5;
-      color: #4f46e5;
-    }
-    .tab-inactive {
-      border-bottom-width: 2px;
-      border-color: transparent;
-      color: #64748b;
-    }
-    .tab-inactive:hover {
-      color: #1e293b;
-    }
-    .progress-bar {
-      transition: width 0.5s ease-in-out;
-    }
-    @media print {
-      .no-print { display: none !important; }
-    }
+    .tab-active { border-bottom-width: 2px; border-color: #4f46e5; color: #4f46e5; }
+    .tab-inactive { border-bottom-width: 2px; border-color: transparent; color: #64748b; }
+    .tab-inactive:hover { color: #1e293b; }
+    .progress-bar { transition: width 0.5s ease-in-out; }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -116,7 +102,6 @@
             <h4 id="statProgres" class="text-xl font-bold text-indigo-600">0%</h4>
           </div>
         </div>
-        <!-- CARD BARU: REJECTED -->
         <div class="bg-white rounded-xl shadow-sm p-4 border border-slate-100 flex items-center space-x-3">
           <div class="p-3 bg-rose-100 text-rose-600 rounded-lg"><i class="fa-solid fa-ban text-xl"></i></div>
           <div>
@@ -160,8 +145,7 @@
                   <th class="p-3 text-center">Rejected</th>
                 </tr>
               </thead>
-              <tbody id="quickCountTableBody" class="divide-y divide-slate-100 text-slate-700">
-              </tbody>
+              <tbody id="quickCountTableBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
             </table>
           </div>
         </div>
@@ -229,7 +213,6 @@
           </button>
         </div>
 
-        <!-- Area Preview Cetak PDF -->
         <div class="bg-slate-200 p-4 rounded-xl overflow-x-auto flex justify-center no-print">
           <div id="pdfPrintArea" class="bg-white p-8 rounded shadow-md w-full max-w-4xl text-slate-900 border">
             <div class="text-center border-b-2 border-slate-800 pb-3 mb-4">
@@ -417,7 +400,6 @@
         const badgeClass = isComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
         const badgeText = isComplete ? '✅ Selesai' : '⏳ On Proses';
 
-        // Progress bar
         const progressPercent = item.jumlahPbp > 0 ? (item.diserahkan / item.jumlahPbp * 100) : 0;
         const barColor = progressPercent >= 80 ? 'bg-emerald-500' : progressPercent >= 50 ? 'bg-amber-500' : 'bg-rose-500';
 
@@ -520,9 +502,9 @@
         if (statusFilter === 'SUDAH') matchStatus = row.isSalur;
         if (statusFilter === 'BELUM') matchStatus = !row.isSalur;
 
-        let matchSearch = row.nama.toLowerCase().includes(searchQuery) ||
-                          row.nik.toLowerCase().includes(searchQuery) ||
-                          row.kk.toLowerCase().includes(searchQuery);
+        let matchSearch = (row.nama || '').toLowerCase().includes(searchQuery) ||
+                          (row.nik || '').toLowerCase().includes(searchQuery) ||
+                          (row.kk || '').toLowerCase().includes(searchQuery);
 
         return matchStatus && matchSearch;
       });
@@ -571,7 +553,6 @@
         const res = await fetch(`${GAS_API_URL}?action=getDesaData&desa=${encodeURIComponent(sheetName)}&_=${Date.now()}`);
         const data = await res.json();
         
-        // Semua data di sheet = Belum Diserahkan
         const belumSalurRows = data.rows || [];
 
         document.getElementById('pdfTotalCount').innerText = belumSalurRows.length;
@@ -619,12 +600,10 @@
     // KEYBOARD SHORTCUTS
     // ============================================================
     document.addEventListener('keydown', function(e) {
-      // Ctrl+R untuk refresh
       if (e.ctrlKey && e.key === 'r') {
         e.preventDefault();
         refreshData();
       }
-      // Escape untuk tutup modal
       if (e.key === 'Escape') {
         if (!document.getElementById('configModal').classList.contains('hidden')) {
           toggleConfigModal();
@@ -647,6 +626,19 @@
 
     // Start auto-refresh after first load
     document.addEventListener('DOMContentLoaded', function() {
-      // Wait for first load to complete
       const observer = new MutationObserver(function() {
-        if (!document.getElementById('dashboardContent').class
+        if (!document.getElementById('dashboardContent').classList.contains('hidden')) {
+          startAutoRefresh(60000);
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.getElementById('dashboardContent'), { 
+        attributes: true, 
+        attributeFilter: ['class'] 
+      });
+    });
+
+    console.log('📦 Monitoring BANPANG v2.0 loaded successfully');
+  </script>
+</body>
+</html>
